@@ -1,0 +1,19 @@
+{
+  "channel_name": "Inside & Beyond",
+  "brand_tag": "@InsideAndBeyond3D",
+  "language": "en-US",
+  "category_id": "28",
+  "scenes_per_short": 6,
+  "voice": "en-US-BrianMultilingualNeural",
+  "voice_rate": "-2%",
+  "voice_pitch": "+0Hz",
+  "bgm_volume": 0.18,
+  "unlisted_wait_minutes": 10,
+  "contains_synthetic_media": false,
+  "pillars": [
+    "human_body_3d",
+    "deep_space_3d",
+    "deep_ocean_3d",
+    "extreme_physics_3d"
+  ]
+}
