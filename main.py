@@ -1,4 +1,4 @@
-"""Inside & Beyond — Autonomous 3D Science YouTube Shorts Factory (Human Body + Deep Space + Deep Ocean)."""
+"""Inside & Beyond v2 — 9-Skill + Kallaway Storytelling 3D Science Shorts Factory."""
 
 from __future__ import annotations
 
@@ -16,8 +16,9 @@ from src.generate_voice import generate_science_voiceover
 from src.notify_telegram import _post_telegram, send_failure_alert
 from src.render_video import render_science_video
 from src.reply_comments import auto_reply_recent_comments
-from src.upload_youtube import upload_short
+from src.upload_youtube import get_authenticated_service, upload_short
 from src.utils import atomic_write_json, get_logger, safe_read_json
+from src.viral_growth_agent import optimize_viral_triggers
 
 logger = get_logger("main")
 REPO_ROOT = Path(__file__).resolve().parent
@@ -65,6 +66,38 @@ def build_synced_caption_chunks(segments: list[str], timings: list[dict[str, flo
     return chunks
 
 
+def _refresh_history_views(history: list[dict[str, Any]]) -> None:
+    """Skill #9: Fetch latest view counts for recent uploads to power 80/20 winner selection."""
+    ids = [str(h.get("video_id", "")).strip() for h in history[-20:] if h.get("video_id")]
+    if not ids:
+        return
+    try:
+        yt = get_authenticated_service()
+        resp = yt.videos().list(part="statistics", id=",".join(ids)).execute()
+        stats = {item["id"]: int((item.get("statistics") or {}).get("viewCount", 0)) for item in resp.get("items", [])}
+        for h in history:
+            vid = h.get("video_id")
+            if vid in stats:
+                h["views"] = stats[vid]
+    except Exception as exc:
+        logger.warning("View stats sync skipped: %s", exc)
+
+
+def _post_first_engagement_comment(video_id: str, comment_text: str) -> None:
+    """Skill #8: Post an immediate topic-specific engagement comment right after upload."""
+    if not video_id or not comment_text.strip():
+        return
+    try:
+        yt = get_authenticated_service()
+        yt.commentThreads().insert(
+            part="snippet",
+            body={"snippet": {"videoId": video_id, "topLevelComment": {"snippet": {"textOriginal": comment_text.strip()}}}},
+        ).execute()
+        logger.info("Posted engagement first comment on %s", video_id)
+    except Exception as exc:
+        logger.warning("First comment skipped: %s", exc)
+
+
 def run_pipeline(dry_run: bool = False) -> None:
     cfg = json.loads((REPO_ROOT / "config.json").read_text(encoding="utf-8"))
     used_topics = safe_read_json(REPO_ROOT / "used_topics.json", default=[])
@@ -74,20 +107,33 @@ def run_pipeline(dry_run: bool = False) -> None:
     if not isinstance(history, list):
         history = []
 
-    stage = "comments"
+    stage = "analytics_and_comments"
     try:
         if not dry_run and history:
+            _refresh_history_views(history)
             try:
                 auto_reply_recent_comments(history, REPO_ROOT / "replied_comments.json", max_replies_per_run=6, enabled=True)
             except Exception as c_exc:
                 logger.warning("Comment auto-reply skipped: %s", c_exc)
 
         stage = "script"
-        story = generate_science_short(used_topics)
+        story = generate_science_short(used_topics, history=history)
         scenes = story["scenes"]
 
+        stage = "viral_growth_audit"
+        growth = optimize_viral_triggers(
+            niche="science",
+            title=story["title"],
+            hook=story["hook"],
+            script_summary=" ".join(s["narration"] for s in scenes),
+            ending_line=story.get("final_mindblow", ""),
+        )
+        hook_text = growth.get("upgraded_hook") or story["hook"]
+        closing_cta = growth.get("combined_outro") or story["final_mindblow"]
+        pinned_comment = story.get("pinned_comment") or growth.get("pinned_comment", "")
+
         stage = "voiceover"
-        segments = [story["hook"]] + [s["narration"] for s in scenes] + [story["final_mindblow"]]
+        segments = [hook_text] + [s["narration"] for s in scenes] + [closing_cta]
         audio_out = REPO_ROOT / "output" / "narration.mp3"
         voice_meta = generate_science_voiceover(segments=segments, mp3_path=audio_out)
 
@@ -118,10 +164,10 @@ def run_pipeline(dry_run: bool = False) -> None:
         if dry_run:
             logger.info("DRY RUN complete: %s", output_mp4)
             _post_telegram(
-                f"🧪 Inside & Beyond DRY-RUN Ready!\n"
+                f"🧪 Inside & Beyond v2 (9-Skill) DRY-RUN Ready!\n"
                 f"Title: {story['title']}\n"
-                f"Duration: {voice_meta['durationSec']}s | Pillar: {pillar_label}\n"
-                f"Check GitHub Artifacts -> science-short-preview"
+                f"Growth Score: {growth['viral_score']}/100 | Duration: {voice_meta['durationSec']}s\n"
+                f"CTA: {closing_cta}"
             )
             return
 
@@ -133,7 +179,7 @@ def run_pipeline(dry_run: bool = False) -> None:
             title=story["title"],
             description=story["description"],
             tags=story.get("tags", ["science", "what if", "3d", "space", "shorts"]),
-            privacy_status="unlisted_then_public",
+            privacy_status="public",
             category_id=str(cfg.get("category_id", "28")),
             made_for_kids=False,
             unlisted_wait_minutes=wait_min,
@@ -144,13 +190,14 @@ def run_pipeline(dry_run: bool = False) -> None:
         )
         video_id = res.get("video_id", "")
         video_url = res.get("url") or (f"https://www.youtube.com/shorts/{video_id}" if video_id else "")
+        _post_first_engagement_comment(video_id, pinned_comment)
 
         used_topics.append(slug)
-        history.append({"video_id": video_id, "title": story["title"], "pillar": story.get("pillar"), "topic": slug, "published_at": datetime.now(timezone.utc).isoformat()})
+        history.append({"video_id": video_id, "title": story["title"], "pillar": story.get("pillar"), "topic": slug, "views": 0, "published_at": datetime.now(timezone.utc).isoformat()})
         atomic_write_json(REPO_ROOT / "used_topics.json", used_topics[-200:], create_backup=False)
         atomic_write_json(REPO_ROOT / "video_history.json", history[-200:], create_backup=False)
 
-        _post_telegram(f"🌌 Inside & Beyond Short LIVE!\nTitle: {story['title']}\nPillar: {pillar_label}\nLink: {video_url}")
+        _post_telegram(f"🌌 Inside & Beyond (9-Skill) LIVE!\nTitle: {story['title']}\nScore: {growth['viral_score']}/100\nLink: {video_url}")
     except Exception as exc:
         logger.error("Pipeline failed at '%s': %s", stage, exc)
         logger.debug(traceback.format_exc())
