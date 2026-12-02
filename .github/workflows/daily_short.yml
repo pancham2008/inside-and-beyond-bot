@@ -1,9 +1,9 @@
 name: Daily Inside & Beyond 3D Science Short (1/Day)
 
+
 on:
-  schedule:
-    # 15:00 UTC = 8:30 PM IST (staggered from Channels #1-#4) -> Unlisted 10m -> Public ~8:45 PM IST
-    - cron: "0 15 * * *"
+  # schedule:
+  #   - cron: '45 12 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
