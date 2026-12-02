@@ -15,10 +15,9 @@ from src.utils import get_logger
 logger = get_logger("science_voice")
 
 SCIENCE_VOICES = [
-    ("en-US-BrianMultilingualNeural", "-2%", "+0Hz"),
-    ("en-US-AndrewMultilingualNeural", "-2%", "+0Hz"),
-    ("en-US-ChristopherNeural", "-2%", "+0Hz"),
-    ("en-US-GuyNeural", "-2%", "+0Hz"),
+    ("en-US-EricNeural", "+1%", "+0Hz"),
+    ("en-US-GuyNeural", "+0%", "+0Hz"),
+    ("en-US-SteffanNeural", "+0%", "+0Hz"),
 ]
 
 
