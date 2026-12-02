@@ -35,6 +35,8 @@ export const ScienceShort: React.FC<ScienceProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const punchFrame = Math.round(fps * 3.0);
+  const punchBump = interpolate(frame, [punchFrame - 5, punchFrame, punchFrame + 12], [0, 0.04, 0.0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const t = frame / fps;
 
   const isClimax = t >= climaxStartSec;
@@ -76,7 +78,7 @@ export const ScienceShort: React.FC<ScienceProps> = ({
             width: "100%",
             height: "100%",
             objectFit: "cover",
-            transform: `scale(${scale})`,
+            transform: `scale(${scale + punchBump})`,
             filter: "contrast(1.08) saturate(1.12)",
           }}
         />
