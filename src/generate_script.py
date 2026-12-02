@@ -72,6 +72,31 @@ def choose_pillar_80_20(history: list[dict[str, Any]] | None = None, preferred_p
     return random.choice(list(SCIENCE_PILLARS.keys()))
 
 
+
+def get_ceo_radar_hint() -> str:
+    """Reads Master Empire CEO v6.0 directives & 8-Niche Competitor Radar angle (crash-safe)."""
+    try:
+        import json as _json
+        from pathlib import Path as _Path
+        p = _Path("config/ceo_directives.json")
+        if not p.exists():
+            return ""
+        d = _json.loads(p.read_text(encoding="utf-8"))
+        parts: list[str] = []
+        angle = str((d.get("radar_opportunity") or {}).get("recommended_angle") or "").strip()
+        if angle:
+            parts.append(f"TRENDING NICHE DEMAND (100% original science mystery short, NEVER copy): {angle}")
+        winners = [str(w) for w in (d.get("winner_hooks") or [])[-3:] if w]
+        if winners:
+            parts.append("PROVEN WINNER HOOKS TO EMULATE: " + " | ".join(winners))
+        avoids = [str(a) for a in (d.get("avoid_lessons") or [])[-3:] if a]
+        if avoids:
+            parts.append("AVOID: " + " | ".join(avoids))
+        return ("\n" + "\n".join(parts)) if parts else ""
+    except Exception:
+        return ""
+
+
 def generate_science_short(
     used_topics: list[str],
     preferred_pillar: str | None = None,
@@ -84,6 +109,7 @@ def generate_science_short(
         f"Already used topics (DO NOT repeat): {recent}\n"
         "Apply the Four S's Hook -> Lock-In Zone -> Body Block 1 -> 20s Rehook -> Body Block 2 -> Direct CTA."
     )
+    user_prompt = user_prompt + get_ceo_radar_hint()
     data = call_llm_json(SYSTEM_PROMPT, user_prompt, temperature=0.78, max_tokens=2600, tag="science_script")
     scenes = data.get("scenes") or []
     if len(scenes) < 6:
