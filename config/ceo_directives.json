@@ -1,14 +1,35 @@
 {
-  "schema_version": "5.0.0-stage1",
-  "updated_utc": "2026-12-02T09:41:24Z",
+  "schema_version": "6.0.0-radar-bridge",
+  "updated_utc": "2026-12-03T05:46:51Z",
   "channel": "Inside & Beyond",
   "confidence": 0.5,
   "confidence_reason": "very small sample (<3 videos)",
   "latest_verdict": "NORMAL",
-  "latest_views": 76,
-  "avg_views": 145.0,
+  "latest_views": 13,
+  "avg_views": 183.0,
   "winner_hooks": [],
   "avoid_lessons": [],
+  "radar_opportunity": {
+    "niche_label": "Space, Physics & Science Mysteries",
+    "recommended_angle": "Scientists Said This Wave Was Impossible",
+    "top_outliers": [
+      {
+        "title": "Scientists Said This Wave Was Impossible",
+        "views": 11911913,
+        "views_per_hour": 64809.1,
+        "outlier_multiplier": 14.01,
+        "source_handle": "@Veritasium"
+      },
+      {
+        "title": "Dying Is Complicated",
+        "views": 6929618,
+        "views_per_hour": 12766.4,
+        "outlier_multiplier": 8.15,
+        "source_handle": "@Kurzgesagt"
+      }
+    ],
+    "originality_rule": "NEVER copy competitor script or visuals — create a 100% original angle inspired by this niche demand."
+  },
   "phase2_rules": [
     "Open with 0-2.5s Four-S curiosity hook",
     "Trigger visual punch-in at 3.0s and rehook at 20s",
