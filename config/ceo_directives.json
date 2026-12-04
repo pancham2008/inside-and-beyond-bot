@@ -1,12 +1,12 @@
 {
   "schema_version": "6.0.0-radar-bridge",
-  "updated_utc": "2026-12-03T05:46:51Z",
+  "updated_utc": "2026-12-04T11:01:12Z",
   "channel": "Inside & Beyond",
   "confidence": 0.5,
   "confidence_reason": "very small sample (<3 videos)",
   "latest_verdict": "NORMAL",
-  "latest_views": 13,
-  "avg_views": 183.0,
+  "latest_views": 18,
+  "avg_views": 218.0,
   "winner_hooks": [],
   "avoid_lessons": [],
   "radar_opportunity": {
@@ -15,16 +15,16 @@
     "top_outliers": [
       {
         "title": "Scientists Said This Wave Was Impossible",
-        "views": 11911913,
-        "views_per_hour": 64809.1,
-        "outlier_multiplier": 14.01,
+        "views": 12397622,
+        "views_per_hour": 58204.8,
+        "outlier_multiplier": 24.73,
         "source_handle": "@Veritasium"
       },
       {
         "title": "Dying Is Complicated",
-        "views": 6929618,
-        "views_per_hour": 12766.4,
-        "outlier_multiplier": 8.15,
+        "views": 6980516,
+        "views_per_hour": 12203.7,
+        "outlier_multiplier": 13.93,
         "source_handle": "@Kurzgesagt"
       }
     ],
